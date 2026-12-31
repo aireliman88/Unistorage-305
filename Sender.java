@@ -1,10 +1,9 @@
-public class Sender extends Person{
-    
-    public Sender(){
+public class Sender extends Person {
+    public Sender() {
         super();
     }
 
-    public Sender(String name, int phoneNumber, String address){
-        super(name, phoneNumber, address)
+    public Sender(String name, String phoneNumber, String address) {
+        super(name, phoneNumber, address);
     }
 }

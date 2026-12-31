@@ -3,7 +3,7 @@ public class Sender extends Person {
         super();
     }
 
-    public Sender(String name, String phoneNumber, String address) {
+    public Sender(String name, int phoneNumber, String address) {
         super(name, phoneNumber, address);
     }
 }

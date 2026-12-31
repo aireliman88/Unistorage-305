@@ -6,7 +6,7 @@ public class Staff extends Person {
         super();
     }
 
-    public Staff(String name, String phoneNumber, String address, String staffId, String password) {
+    public Staff(String name, int phoneNumber, String address, String staffId, String password) {
         super(name, phoneNumber, address);
         this.staffId = staffId;
         this.password = password;

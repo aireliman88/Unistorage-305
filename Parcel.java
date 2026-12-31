@@ -14,7 +14,7 @@ public class Parcel {
     public Parcel(){
     }
 
-    public Parcel(Sender sender, Recipient recipient, String contents, String packaging, double weight, double length, double width, double height, String status, Staff staff){
+    public Parcel(Sender sender, Recipient recipient, String contents, String packaging, double weight, double length, double width, double height, String status, Staff staff, String trackingNumber){
         this.sender=sender;
         this.recipient=recipient;
         this.contents=contents;

@@ -1,12 +1,12 @@
 public class Person {
     private String name;
-    private String phoneNumber;
+    private int phoneNumber;
     private String address;
 
     public Person() {
     }
 
-    public Person(String name, String phoneNumber, String address) {
+    public Person(String name, int phoneNumber, String address) {
         this.name = name;
         this.phoneNumber = phoneNumber;
         this.address = address;
@@ -14,14 +14,14 @@ public class Person {
 
     public void setName(String name) {
          this.name = name; }
-    public void setPhoneNumber(String phoneNumber) {
+    public void setPhoneNumber(int phoneNumber) {
          this.phoneNumber = phoneNumber; }
     public void setAddress(String address) {
          this.address = address; }
 
     public String getName() {
          return name; }
-    public String getPhoneNumber() {
+    public int getPhoneNumber() {
          return phoneNumber; }
     public String getAddress() {
          return address; }

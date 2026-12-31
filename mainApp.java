@@ -1,9 +1,14 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class mainApp {
+    private static class CancelToMenuException extends RuntimeException {
+    }
+
     private static Scanner input = new Scanner(System.in);
     private static ArrayList<Parcel> parcels = new ArrayList<>();
     private static ArrayList<String[]> staffList = new ArrayList<>();
@@ -16,27 +21,32 @@ public class mainApp {
         while (choice != 4) {
             System.out.println("\n========================");
             System.out.println("    Unistorage Parcel     ");
-            System.out.println("\n========================");
+            System.out.println("========================");
             System.out.println("1. Log In (Staff)");
             System.out.println("2. Parcel Tracking");
             System.out.println("3. Parcel Delivery");
             System.out.println("4. Exit System");
-            System.out.print("Choose an Option (1-4): ");
 
-            choice = input.nextInt();
-            input.nextLine();
+            while (true) {
+                choice = readInt("Choose an Option (1-4): ");
+                if (choice >= 1 && choice <= 4) {
+                    break;
+                }
+                System.out.println("Invalid option. Please choose 1-4.");
+            }
 
             switch (choice) {
                 case 1:
                     System.out.print("\n Enter Username : ");
-                    String username = input.nextLine();
-                    System.out.print("\n Enter Password : ");
-                    String password = input.nextLine();
+                    String username = input.nextLine().trim();
+                    System.out.print(" Enter Password : ");
+                    String password = input.nextLine().trim();
 
                     boolean found = false;
                     for (String[] s : staffList) {
-                        if (username.equalsIgnoreCase(s[0]) && password.equals(s[1])) {
+                        if (username.equalsIgnoreCase(s[0].trim()) && password.equals(s[1].trim())) {
                             found = true;
+                            break;
                         }
                     }
 
@@ -46,26 +56,50 @@ public class mainApp {
                         while (staffChoice != 2) {
                             System.out.println("\n1. Update Customer Parcel");
                             System.out.println("2. Log Out");
-                            System.out.print("Choose: ");
-                            staffChoice = input.nextInt();
-                            input.nextLine();
+                            while (true) {
+                                staffChoice = readInt("Choose: ");
+                                if (staffChoice == 1 || staffChoice == 2) {
+                                    break;
+                                }
+                                System.out.println("Invalid option. Please choose 1 or 2.");
+                            }
 
                             switch (staffChoice) {
                                 case 1: {
-                                    System.out.print("Tracking Number: ");
-                                    Parcel p = findParcel(input.nextLine());
+                                    Parcel p = null;
+                                    while (p == null) {
+                                        System.out.print("Tracking Number (or 0 to go back): ");
+                                        String trackNo = input.nextLine().trim();
+                                        if (trackNo.equals("0")) {
+                                            break;
+                                        }
+                                        if (trackNo.isEmpty()) {
+                                            System.out.println("Tracking number cannot be empty. Please try again.");
+                                            continue;
+                                        }
+                                        p = findParcel(trackNo);
+                                        if (p == null) {
+                                            System.out.println("Parcel not found. Please try again.");
+                                        }
+                                    }
                                     if (p == null) {
-                                        System.out.println("Parcel not found.");
                                         break;
                                     }
+
                                     System.out.println("Current Status: " + p.getStatus());
                                     System.out.println("1. In Transit");
                                     System.out.println("2. Out for Delivery");
                                     System.out.println("3. Delivered");
                                     System.out.println("4. Go Back");
-                                    System.out.print("Choose: ");
-                                    int s = input.nextInt();
-                                    input.nextLine();
+
+                                    int s;
+                                    while (true) {
+                                        s = readInt("Choose: ");
+                                        if (s >= 1 && s <= 4) {
+                                            break;
+                                        }
+                                        System.out.println("Invalid option. Please choose 1-4.");
+                                    }
 
                                     if (s == 1) {
                                         p.setStatus("In Transit");
@@ -74,14 +108,18 @@ public class mainApp {
                                     } else if (s == 3) {
                                         p.setStatus("Delivered");
                                     } else if (s == 4) {
-                                        break;
-                                    } else {
-                                        System.out.println("Invalid option.");
+                                        System.out.println("Update cancelled.");
                                         break;
                                     }
+
+                                    p.setStaff(new Staff(username, 0, "", username, ""));
+                                    saveParcels();
                                     System.out.println("Status updated: " + p.getStatus());
                                     break;
                                 }
+                                case 2:
+                                    System.out.println("Logged out.");
+                                    break;
                             }
                         }
                     } else {
@@ -90,71 +128,172 @@ public class mainApp {
                     break;
 
                 case 2: {
-                    System.out.print("Tracking Number: ");
-                    Parcel p = findParcel(input.nextLine());
-                    if (p == null) {
-                        System.out.println("Parcel not found.");
-                    } else {
-                        System.out.println("Status: " + p.getStatus());
+                    while (true) {
+                        System.out.print("Tracking Number (or 0 to go back): ");
+                        String trackInput = input.nextLine().trim();
+
+                        if (trackInput.equals("0")) {
+                            break;
+                        }
+                        if (trackInput.isEmpty()) {
+                            System.out.println("Tracking number cannot be empty. Please try again.\n");
+                            continue;
+                        }
+
+                        Parcel p = findParcel(trackInput);
+                        if (p == null) {
+                            System.out.println("Parcel not found. Please try again.\n");
+                        } else {
+                            System.out.println("\nStatus: " + p.getStatus() + "\n");
+                        }
                     }
                     break;
                 }
 
                 case 3: {
-                   System.out.print("Sender Name: ");
-                   String senderName = input.nextLine();
-                   System.out.print("Sender Phone: ");
-                   int senderPhone = input.nextInt();
-                   input.nextLine();
-                   System.out.print("Sender Address: ");
-                   String senderAddress = input.nextLine();
-                   System.out.print("Receiver Name: ");
-                   String receiverName = input.nextLine();
-                   System.out.print("Receiver Phone: ");
-                   int receiverPhone = input.nextInt();
-                   input.nextLine();
-                   System.out.print("Receiver Address: ");
-                   String receiverAddress = input.nextLine();
-                   System.out.print("Contents: ");
-                   String contents = input.nextLine();
-                   System.out.print("Packaging: ");
-                   String packaging = input.nextLine();
-                   System.out.print("Weight (kg): ");
-                   double weight = input.nextDouble();
-                   System.out.print("Length (cm): ");
-                   double length = input.nextDouble();
-                   System.out.print("Width (cm): ");
-                   double width = input.nextDouble();
-                   System.out.print("Height (cm): ");
-                   double height = input.nextDouble();
-                   input.nextLine();
-                   String trackingNumber;
+                    System.out.println("\n--- Register New Parcel (type 0 anytime to return to menu) ---");
+                    try {
+                        String senderName = readNonEmptyLineCancelable("Sender Name: ");
+                        int senderPhone = readPositiveIntCancelable("Sender Phone: ");
+                        String senderAddress = readNonEmptyLineCancelable("Sender Address: ");
 
-                   while(true) {
-                    System.out.print("Enter Tracking Number : ");
-                    trackingNumber = input.nextLine().trim();
-                    if(trackingNumber.isEmpty()) {
-                        System.out.println("Tracking number cannot be empty!");
-                    }else if(findParcel(trackingNumber) != null) {
-                        System.out.println("Tracking number already exists.");
-                    } else {
-                        break;
+                        String receiverName = readNonEmptyLineCancelable("Receiver Name: ");
+                        int receiverPhone = readPositiveIntCancelable("Receiver Phone: ");
+                        String receiverAddress = readNonEmptyLineCancelable("Receiver Address: ");
+
+                        String contents = readNonEmptyLineCancelable("Contents: ");
+                        String packaging = readNonEmptyLineCancelable("Packaging: ");
+
+                        double weight = readPositiveDoubleCancelable("Weight (kg): ");
+                        double length = readPositiveDoubleCancelable("Length (cm): ");
+                        double width = readPositiveDoubleCancelable("Width (cm): ");
+                        double height = readPositiveDoubleCancelable("Height (cm): ");
+
+                        String trackingNumber;
+                        while (true) {
+                            trackingNumber = readNonEmptyLineCancelable("Enter Tracking Number : ");
+                            if (findParcel(trackingNumber) != null) {
+                                System.out.println("Tracking number already exists. Try another.");
+                            } else {
+                                break;
+                            }
+                        }
+
+                        Sender sender = new Sender(sanitizeCsv(senderName), senderPhone, sanitizeCsv(senderAddress));
+                        Recipient recipient = new Recipient(sanitizeCsv(receiverName), receiverPhone, sanitizeCsv(receiverAddress));
+
+                        parcels.add(new Parcel(
+                            sender,
+                            recipient,
+                            sanitizeCsv(contents),
+                            sanitizeCsv(packaging),
+                            weight,
+                            length,
+                            width,
+                            height,
+                            "Pending",
+                            null,
+                            sanitizeCsv(trackingNumber)
+                        ));
+                        saveParcels();
+
+                        System.out.println("\nParcel registered!");
+                        System.out.println("Tracking Number : " + trackingNumber);
+                    } catch (CancelToMenuException e) {
+                        System.out.println("\nCancelled. Returning to main menu.");
                     }
+                    break;
                 }
-                    
-                   parcels.add(new Parcel(new Sender(senderName, senderPhone, senderAddress), new Recipient(receiverName, receiverPhone, receiverAddress), 
-                   contents, packaging, weight, length, width, height, "Pending", null, trackingNumber));
-                    
-                   System.out.println("\nParcel registered!");
-                   System.out.println("Tracking Number : "+ trackingNumber);
-                   break;
 
-                }
+                case 4:
+                    System.out.println("Exiting system...");
+                    break;
             }
         }
     }
 
+    private static String readNonEmptyLineCancelable(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String val = input.nextLine().trim();
+            if (val.equals("0")) {
+                throw new CancelToMenuException();
+            }
+            if (!val.isEmpty()) {
+                return val;
+            }
+            System.out.println("This field cannot be empty. Please try again.");
+        }
+    }
+
+    private static int readInt(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = input.nextLine().trim();
+            if (line.isEmpty()) {
+                System.out.println("This field cannot be empty. Please try again.");
+                continue;
+            }
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input! Please enter a number.");
+            }
+        }
+    }
+
+    private static int readPositiveIntCancelable(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = input.nextLine().trim();
+            if (line.isEmpty()) {
+                System.out.println("This field cannot be empty. Please try again.");
+                continue;
+            }
+            if (line.equals("0")) {
+                throw new CancelToMenuException();
+            }
+            try {
+                int val = Integer.parseInt(line);
+                if (val > 0) {
+                    return val;
+                }
+                System.out.println("Please enter a number greater than 0 (or 0 to cancel).");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input! Please enter a number.");
+            }
+        }
+    }
+
+    private static double readPositiveDoubleCancelable(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = input.nextLine().trim();
+            if (line.isEmpty()) {
+                System.out.println("This field cannot be empty. Please try again.");
+                continue;
+            }
+            if (line.equals("0")) {
+                throw new CancelToMenuException();
+            }
+            try {
+                double val = Double.parseDouble(line);
+                if (val > 0) {
+                    return val;
+                }
+                System.out.println("Please enter a value greater than 0 (or 0 to cancel).");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input! Please enter a valid number.");
+            }
+        }
+    }
+
+    private static String sanitizeCsv(String text) {
+        return text == null ? "" : text.replace(",", " ").trim();
+    }
+
     private static void loadStaff() {
+        staffList.clear();
         try (Scanner file = new Scanner(new File("staff.txt"))) {
             while (file.hasNextLine()) {
                 String[] data = file.nextLine().split(",");
@@ -168,8 +307,9 @@ public class mainApp {
     }
 
     private static Parcel findParcel(String tracking) {
+        String target = tracking.trim();
         for (Parcel p : parcels) {
-            if (p.getTrackingNumber().equalsIgnoreCase(tracking)) {
+            if (p.getTrackingNumber() != null && p.getTrackingNumber().trim().equalsIgnoreCase(target)) {
                 return p;
             }
         }
@@ -177,12 +317,62 @@ public class mainApp {
     }
 
     private static void loadParcels() {
+        parcels.clear();
         try (Scanner file = new Scanner(new File("parcelList.txt"))) {
             while (file.hasNextLine()) {
-                String[] data = file.nextLine().split(",");
+                String line = file.nextLine().trim();
+                if (line.isEmpty()) {
+                    continue;
+                }
+                String[] data = line.split(",");
+                if (data.length == 11) {
+                    Sender sender = new Sender(data[0].trim(), 0, "");
+                    Recipient recipient = new Recipient(data[1].trim(), 0, "");
+                    Staff staff = new Staff(data[9].trim(), 0, "", data[9].trim(), "");
+
+                    Parcel p = new Parcel(
+                        sender,
+                        recipient,
+                        data[2].trim(),
+                        data[3].trim(),
+                        Double.parseDouble(data[4].trim()),
+                        Double.parseDouble(data[5].trim()),
+                        Double.parseDouble(data[6].trim()),
+                        Double.parseDouble(data[7].trim()),
+                        data[8].trim(),
+                        staff,
+                        data[10].trim()
+                    );
+                    parcels.add(p);
+                }
             }
         } catch (FileNotFoundException e) {
             System.out.println("parcelList.txt not found");
+        }
+    }
+
+    private static void saveParcels() {
+        try (FileWriter writer = new FileWriter("parcelList.txt")) {
+            for (Parcel p : parcels) {
+                String staffName = (p.getStaff() != null && p.getStaff().getName() != null)
+                    ? p.getStaff().getName()
+                    : "";
+                writer.write(
+                    p.getSender().getName() + "," +
+                    p.getRecipient().getName() + "," +
+                    p.getContents() + "," +
+                    p.getPackaging() + "," +
+                    p.getWeight() + "," +
+                    p.getLength() + "," +
+                    p.getWidth() + "," +
+                    p.getHeight() + "," +
+                    p.getStatus() + "," +
+                    staffName + "," +
+                    p.getTrackingNumber() + "\n"
+                );
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving parcelList.txt");
         }
     }
 }

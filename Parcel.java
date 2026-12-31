@@ -9,6 +9,7 @@ public class Parcel {
     private double height;
     private String status;
     private Staff staff;
+    private String trackingNumber;
 
     public Parcel(){
     }
@@ -24,6 +25,7 @@ public class Parcel {
         this.height=height;
         this.status=status;
         this.staff=staff;
+        this.trackingNumber=trackingNumber;
     }
 
     public void setSender(Sender sender) {
@@ -56,6 +58,9 @@ public class Parcel {
     public void setStaff(Staff staff) {
         this.staff = staff;
     }
+    public void setTrackingNumber(String trackingNumber){
+        this.trackingNumber=trackingNumber;
+    }
 
 
     public Sender getSender() {
@@ -87,5 +92,8 @@ public class Parcel {
     }
     public Staff getStaff() {
         return staff;
+    }
+    public String getTrackingNumber(){
+        return trackingNumber;
     }
 }

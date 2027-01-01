@@ -86,7 +86,7 @@ public class mainApp {
                                         break;
                                     }
 
-                                    System.out.println("Current Status: " + p.getStatus());
+                                    System.out.println("\nCurrent Status: " + p.getStatus());
                                     System.out.println("1. In Transit");
                                     System.out.println("2. Out for Delivery");
                                     System.out.println("3. Delivered");

@@ -1,3 +1,4 @@
 Ryomen Anwar,Najib Satoru,Books,Box,2.5,30.0,20.0,15.0,Delivered,john,TRK0001
 Luqman,Harris,Shoes,Box,1.0,30.0,25.0,20.0,Pending,,TRK0002
-Mad,Kundo,Snacks,Box,0.7,20.0,15.0,15.0,Pending,,TRK0003
+Mad,Kundo,Snacks,Box,0.7,20.0,15.0,15.0,Delivered,john,TRK0003
+Irfan,Zufar,Books,Box,1.5,25.0,15.0,10.0,Pending,,TRK0004
